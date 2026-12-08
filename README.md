@@ -1,4 +1,4 @@
-# Recipe to Image with OpenAI and DALL-E 3
+# Recipe to Image with OpenAI
 
 A small LLM pipeline from the **LLMOps Specialization (Duke University)**. It turns a dish name into a shopping list with a chat model, then turns an item on that list into a picture with an image model.
 
@@ -6,21 +6,21 @@ A small LLM pipeline from the **LLMOps Specialization (Duke University)**. It tu
 "Chipotle chicken and rice bowl"
         │  prompt template
         ▼
- GPT-3.5 Turbo (chat completions)  →  shopping list, pairings, cooking steps
+ GPT-6 Luna (chat completions)  →  shopping list, pairings, cooking steps
         │  regex: lines starting with "- "
         ▼
  Python list of shopping items
         │  first item as the image prompt
         ▼
- DALL-E 3 (images.generate, 1024x1024)  →  image URL
+ GPT Image 2.6 Flare (images.generate)  →  base64 PNG, saved and displayed
 ```
 
 ## What it shows
 
 - **Prompt templating:** `create_shopping_list()` wraps any recipe name in a reusable instruction prompt.
-- **Chat completions:** calls `gpt-3.5-turbo` through the official `openai` Python SDK (v1 client), with `temperature` and `top_p` exposed for experimenting.
-- **Parsing model output:** pulls bulleted items out of free text with a regular expression, turning an unstructured answer into data the next step can use.
-- **Chaining models:** feeds the output of one model (text) into another (image generation).
+- **Chat completions:** calls `gpt-6-luna` through the official `openai` Python SDK, with `reasoning_effort` exposed for experimenting.
+- **Parsing model output:** pulls bulleted items (`-`, `*` or `•`) out of free text with a regular expression, turning an unstructured answer into data the next step can use.
+- **Chaining models:** feeds the output of one model (text) into another (image generation), then decodes the base64 result into `shopping_item.png` and shows it inline.
 
 ## Run it
 
@@ -38,10 +38,10 @@ Each run makes paid API calls (one chat completion and one image), so keep an ey
 
 ## Notes
 
-- **DALL-E 3 has been retired.** OpenAI shut down the DALL-E models in the API on May 12, 2026 ([deprecations page](https://developers.openai.com/api/docs/deprecations)), so the final image cell no longer runs as written. The notebook is kept as it was built for the course. To run it today, switch the image step to a current image model such as `gpt-image-1`, which returns base64 image data (`data[0].b64_json`) instead of a URL.
-- The regex expects the model to format the list with `- ` bullets. If the model answers with numbered or `*` bullets, the list comes back empty and the image step fails, which is a good example of why structured outputs are worth using in production.
-- Never commit an API key. The key cells are left as commented-out placeholders on purpose.
+- **Updated models.** The course version used `gpt-3.5-turbo` and `dall-e-3`. OpenAI shut down DALL-E 3 on May 12, 2026 and GPT-3.5 Turbo on Oct 23, 2026 ([deprecations page](https://developers.openai.com/api/docs/deprecations)), so the notebook now uses `gpt-6-luna` and `gpt-image-2.6-flare`. Unlike DALL-E, GPT Image models return base64 image data instead of a URL, which is why the last cell decodes and saves the image.
+- The regex expects the model to format the list with bullets. If it finds none, the parsing cell stops with a clear error instead of sending an empty prompt to the image model. Structured outputs would be the production-grade fix.
+- Never commit an API key. The key cells are left as commented-out placeholders on purpose, and generated images are git-ignored.
 
 ## Tech
 
-Python 3 · Jupyter · OpenAI Python SDK · GPT-3.5 Turbo · DALL-E 3
+Python 3 · Jupyter · OpenAI Python SDK · GPT-6 Luna · GPT Image 2.6
